@@ -1,0 +1,24 @@
+{
+  "mysql": "8.4.13",
+  "checks": [
+    {
+      "sql": "SELECT * FROM hdd_lab5.hdd ORDER BY serial_no;",
+      "rows": "serial_no\tmodel_name\tmaker_name\twebsite\tcapacity_gb\tspindle_rpm\tinterface_type\tpurchased_on\tfailed_on\tnotes\nHDD-0001\tD100\tExample Storage\thttps://maker.example.test\t1000.00\t7200\tSATA\t2026-02-20\tNULL\tNULL\nHDD-0002\tD100\tExample Storage\thttps://maker.example.test\t1000.00\t7200\tSATA\t2026-03-15\t2026-10-28\tОтказ шпинделя"
+    },
+    {
+      "sql": "INSERT INTO hdd_lab5.disk_instance VALUES ('HDD-0003','UNKNOWN','2026-04-01',NULL,NULL);",
+      "error": "ERROR 1452 (23000) at line 1: Cannot add or update a child row: a foreign key constraint fails (`hdd_lab5`.`disk_instance`, CONSTRAINT `fk_instance_model` FOREIGN KEY (`model_name`) REFERENCES `disk_model` (`model_name`) ON DELETE RESTRICT ON UPDATE CASCADE)",
+      "expected": 1452
+    },
+    {
+      "sql": "INSERT INTO hdd_lab5.disk_instance VALUES ('HDD-0003','D100','2026-04-01','2026-03-19',NULL);",
+      "error": "ERROR 3819 (HY000) at line 1: Check constraint 'ck_failure_chronology' is violated.",
+      "expected": 3819
+    },
+    {
+      "sql": "DELETE FROM hdd_lab5.manufacturer WHERE maker_name='Example Storage';",
+      "error": "ERROR 1451 (23000) at line 1: Cannot delete or update a parent row: a foreign key constraint fails (`hdd_lab5`.`disk_model`, CONSTRAINT `fk_model_maker` FOREIGN KEY (`maker_name`) REFERENCES `manufacturer` (`maker_name`) ON DELETE RESTRICT ON UPDATE CASCADE)",
+      "expected": 1451
+    }
+  ]
+}

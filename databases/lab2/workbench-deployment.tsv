@@ -1,0 +1,22 @@
+VERSION()
+8.4.13
+TABLE_SCHEMA	TABLE_NAME	ENGINE
+firstModel	invoice	InnoDB
+firstModel	product	InnoDB
+firstModel	user	InnoDB
+shop_lab2	deliveries	InnoDB
+shop_lab2	orders	InnoDB
+shop_lab2	product_type	InnoDB
+shop_lab2	products	InnoDB
+shop_lab2	settings	InnoDB
+shop_lab2	shops	InnoDB
+shop_lab2	users	InnoDB
+CONSTRAINT_SCHEMA	CONSTRAINT_NAME	TABLE_NAME	REFERENCED_TABLE_NAME
+firstModel	fk_invoice_product	invoice	product
+firstModel	fk_invoice_user	invoice	user
+shop_lab2	fk_deliveries_order	deliveries	orders
+shop_lab2	fk_orders_buyer	orders	users
+shop_lab2	fk_orders_product	orders	products
+shop_lab2	fk_orders_shop	orders	shops
+shop_lab2	fk_products_shop	products	shops
+shop_lab2	fk_products_type	products	product_type

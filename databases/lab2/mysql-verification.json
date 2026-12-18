@@ -1,0 +1,36 @@
+{
+  "mysql": "8.4.13",
+  "checks": [
+    {
+      "sql": "SELECT TABLE_SCHEMA,TABLE_NAME,ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('firstModel','shop_lab2') ORDER BY TABLE_SCHEMA,TABLE_NAME;",
+      "rows": "TABLE_SCHEMA\tTABLE_NAME\tENGINE\nfirstModel\tinvoice\tInnoDB\nfirstModel\tproduct\tInnoDB\nfirstModel\tuser\tInnoDB\nshop_lab2\tdeliveries\tInnoDB\nshop_lab2\torders\tInnoDB\nshop_lab2\tproduct_type\tInnoDB\nshop_lab2\tproducts\tInnoDB\nshop_lab2\tsettings\tInnoDB\nshop_lab2\tshops\tInnoDB\nshop_lab2\tusers\tInnoDB"
+    },
+    {
+      "sql": "SELECT TABLE_NAME, CONSTRAINT_TYPE, COUNT(*) AS total\nFROM information_schema.TABLE_CONSTRAINTS\nWHERE TABLE_SCHEMA='shop_lab2' GROUP BY TABLE_NAME, CONSTRAINT_TYPE\nORDER BY TABLE_NAME, CONSTRAINT_TYPE;",
+      "rows": "TABLE_NAME\tCONSTRAINT_TYPE\ttotal\ndeliveries\tFOREIGN KEY\t1\ndeliveries\tPRIMARY KEY\t1\ndeliveries\tUNIQUE\t1\norders\tFOREIGN KEY\t3\norders\tPRIMARY KEY\t1\norders\tUNIQUE\t2\nproduct_type\tPRIMARY KEY\t1\nproduct_type\tUNIQUE\t1\nproducts\tFOREIGN KEY\t2\nproducts\tPRIMARY KEY\t1\nproducts\tUNIQUE\t2\nsettings\tPRIMARY KEY\t1\nshops\tPRIMARY KEY\t1\nusers\tPRIMARY KEY\t1\nusers\tUNIQUE\t2"
+    },
+    {
+      "sql": "USE shop_lab2;\nSELECT o.id AS order_id, u.fio AS buyer, s.name AS shop, p.model AS product, d.tracking_code\nFROM orders o\nJOIN users u ON u.id=o.fio\nJOIN products p ON (p.id,p.shop_id)=(o.product_id,o.shop_id)\nJOIN shops s ON s.id=o.shop_id\nJOIN deliveries d ON (d.order_id,d.fio)=(o.id,o.fio)\nORDER BY o.id;",
+      "rows": "order_id\tbuyer\tshop\tproduct\ttracking_code\n1\tИван Тестов\tТехника\tDisk One\tTEST-1\n2\tОльга Тестова\tКомплектующие\tKey Two\tTEST-2"
+    },
+    {
+      "sql": "DELETE FROM shop_lab2.orders WHERE id=1;",
+      "error": "ERROR 1451 (23000) at line 1: Cannot delete or update a parent row: a foreign key constraint fails (`shop_lab2`.`deliveries`, CONSTRAINT `fk_deliveries_order` FOREIGN KEY (`order_id`, `fio`) REFERENCES `orders` (`id`, `fio`))",
+      "expected": 1451
+    },
+    {
+      "sql": "DELETE FROM shop_lab2.products WHERE id=1;",
+      "error": "ERROR 1451 (23000) at line 1: Cannot delete or update a parent row: a foreign key constraint fails (`shop_lab2`.`orders`, CONSTRAINT `fk_orders_product` FOREIGN KEY (`product_id`, `shop_id`) REFERENCES `products` (`id`, `shop_id`))",
+      "expected": 1451
+    },
+    {
+      "sql": "INSERT INTO shop_lab2.orders (id, shop_id, product_id, fio) VALUES (3, 2, 1, 1);",
+      "error": "ERROR 1452 (23000) at line 1: Cannot add or update a child row: a foreign key constraint fails (`shop_lab2`.`orders`, CONSTRAINT `fk_orders_product` FOREIGN KEY (`product_id`, `shop_id`) REFERENCES `products` (`id`, `shop_id`))",
+      "expected": 1452
+    },
+    {
+      "sql": "USE shop_lab2;\nSTART TRANSACTION;\nDELETE FROM deliveries WHERE order_id=1;\nDELETE FROM orders WHERE id=1;\nSELECT 'in_transaction' AS phase,\n       (SELECT COUNT(*) FROM orders) AS orders,\n       (SELECT COUNT(*) FROM deliveries) AS deliveries,\n       (SELECT COUNT(*) FROM products) AS products;\nROLLBACK;\nSELECT 'after_rollback' AS phase,\n       (SELECT COUNT(*) FROM orders) AS orders,\n       (SELECT COUNT(*) FROM deliveries) AS deliveries,\n       (SELECT COUNT(*) FROM products) AS products;",
+      "rows": "phase\torders\tdeliveries\tproducts\nin_transaction\t1\t1\t2\nphase\torders\tdeliveries\tproducts\nafter_rollback\t2\t2\t2"
+    }
+  ]
+}
